@@ -1,281 +1,41 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#9bcce5">
-<title>知时 · 太乙</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>知时 · 太乙</title><style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#d8efff,#f4f9ff);color:#183c58;font:16px/1.6 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:24px 16px 50px}header{text-align:center;padding:22px 0}h1{font-size:24px;letter-spacing:.18em;margin:0}h2{font-size:18px;margin:0 0 12px}#clock{font-size:clamp(48px,12vw,80px);font-variant-numeric:tabular-nums;line-height:1.3;font-weight:300}section{background:#ffffffdd;border:1px solid #fff;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 5px 24px #275d7e0c}.muted,small{color:#54748a;font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.tile{background:#eef6fc;padding:12px;border-radius:12px}.big{font-size:30px}.row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #dceaf4;padding:10px 0;align-items:center}.row:last-child{border:0}input,button{font:inherit;padding:8px;border:1px solid #a9c9df;border-radius:8px;background:white;color:inherit}button{cursor:pointer}footer{text-align:center;color:#54748a;font-size:13px}summary{cursor:pointer}#error{color:#9a4526} </style></head><body><main><header><h1>知时 · 太乙</h1><div class="muted">观势 · 蓄势 · 用势</div><div id="clock"></div><div id="date"></div><div id="calendar"></div></header><section><h2>太乙時計 <small>统宗模式 · ZIP 兼容</small></h2><div class="grid" id="core"></div><p class="muted">积时值时卦与流时卦是不同算法。</p></section><section><h2>观势 · 蓄势 · 用势</h2><div id="flow">历法加载中…</div><p class="muted">公共模式：将查询时刻视为起卦时刻，行年固定为零，避免历史结果随查询日期改变。此为软件改编，不是已验证古法。</p></section><section><h2>未来十二时辰</h2><div id="future"></div></section><section><h2>历史复核</h2><input id="query" type="datetime-local" value="2026-12-13T14:08"><button id="check">计算（北京时间）</button><div id="result"></div></section><section><details><summary>算法依据与验证状态</summary><p>积时：kintaiyi.py accnum(3,0)，1900-12-21 基准，708011105。局数取余72，积时卦取余64。流时卦参考 life_start_gua、year_gua、month_gua、day_gua、hour_gua 与 hex_timeline.py。余零归末位。动爻按干支序数循环。</p><p>农历、干支、节气依赖 lunar-javascript 外部库；未与 sxtwl 逐日对照。阴阳遁按当前节气分组，尚未完成交接测试。统运、古法時計变卦、个人命法及卦爻辞暂不显示，避免误标。</p><p>传统文化研究用途，不作确定性预测。</p><pre style="white-space:pre-wrap;font-size:11px">MIT License
 
-<style>
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: linear-gradient(160deg,#89c2df,#e1eff7);
-  color: #294b60;
-  font-family: "Songti SC", serif;
-  text-align: center;
-}
-header {
-  padding: 45px 15px 15px;
-}
-h1 {
-  font-size: 38px;
-  font-weight: normal;
-  letter-spacing: 12px;
-  margin: 0;
-}
-.subtitle {
-  letter-spacing: 5px;
-  font-size: 13px;
-  opacity: .65;
-}
-#date {
-  margin-top: 24px;
-  font-size: 15px;
-}
-#time {
-  font-size: 32px;
-  margin: 10px;
-  font-variant-numeric: tabular-nums;
-}
-.dial {
-  position: relative;
-  width: min(88vw,420px);
-  aspect-ratio: 1;
-  margin: 30px auto;
-  border: 2px solid #ffffff65;
-  border-radius: 50%;
-  box-shadow: 0 0 25px #ffffff35;
-}
-.branch {
-  position: absolute;
-  transform: translate(-50%,-50%);
-  border: 0;
-  background: transparent;
-  color: #52788b88;
-  font-family: inherit;
-  font-size: 27px;
-  width: 48px;
-  height: 48px;
-  cursor: pointer;
-}
-.branch.active {
-  color: #152f40;
-  font-size: 40px;
-  font-weight: bold;
-}
-.center {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 58%;
-  transform: translate(-50%,-50%);
-}
-#hour {
-  font-size: 30px;
-  letter-spacing: 6px;
-}
-#range {
-  margin-top: 10px;
-  font-size: 14px;
-}
-.symbol {
-  color: #b5a16c;
-  font-size: 42px;
-  margin-bottom: 15px;
-}
-button.reset {
-  background: #ffffff55;
-  border: 1px solid #ffffff99;
-  border-radius: 25px;
-  padding: 10px 25px;
-  color: #294b60;
-}
-.panel {
-  margin: 25px auto;
-  width: 88%;
-  max-width: 420px;
-  background: #ffffff30;
-  border-radius: 20px;
-  padding: 20px;
-  line-height: 2.2;
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 12px;
-}
-.label {
-  font-size: 12px;
-  opacity: .65;
-}
-.value {
-  font-size: 17px;
-}
-footer {
-  padding: 15px 15px 35px;
-  font-size: 12px;
-  letter-spacing: 3px;
-  opacity: .65;
-}
-</style>
-</head>
+Copyright (c) 2023-2026 kentang2017
 
-<body>
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-<header>
-  <h1>知时</h1>
-  <p class="subtitle">观势 · 蓄势 · 用势</p>
-  <div id="date"></div>
-  <div id="time"></div>
-</header>
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-<div class="dial" id="dial">
-  <div class="center">
-    <div class="symbol">☯</div>
-    <div id="hour"></div>
-    <div id="range"></div>
-    <p>流时卦 · 待接入</p>
-  </div>
-</div>
-
-<button class="reset" onclick="resetTime()">
-  返回当下
-</button>
-
-<div class="panel">
-  <div class="grid">
-    <div>
-      <div class="label">体</div>
-      <div class="value">无妄</div>
-    </div>
-    <div>
-      <div class="label">度</div>
-      <div class="value">九五</div>
-    </div>
-    <div>
-      <div class="label">年势</div>
-      <div class="value">待校验</div>
-    </div>
-    <div>
-      <div class="label">月局</div>
-      <div class="value">待校验</div>
-    </div>
-    <div>
-      <div class="label">日境</div>
-      <div class="value">待校验</div>
-    </div>
-    <div>
-      <div class="label">时机</div>
-      <div class="value" id="moment"></div>
-    </div>
-  </div>
-  <hr style="border:0;border-top:1px solid #ffffff70">
-  <div>用 · 流时卦</div>
-  <div class="label">算法校验后接入</div>
-</div>
-
-<footer>
-  守正 · 知度 · 察势 · 应变
-  <br>知时 V1.0
-</footer>
-
-<script>
-const branches = [
-  "子","丑","寅","卯","辰","巳",
-  "午","未","申","酉","戌","亥"
-];
-
-const ranges = [
-  "23:00 — 01:00",
-  "01:00 — 03:00",
-  "03:00 — 05:00",
-  "05:00 — 07:00",
-  "07:00 — 09:00",
-  "09:00 — 11:00",
-  "11:00 — 13:00",
-  "13:00 — 15:00",
-  "15:00 — 17:00",
-  "17:00 — 19:00",
-  "19:00 — 21:00",
-  "21:00 — 23:00"
-];
-
-let selected = null;
-const dial = document.getElementById("dial");
-
-branches.forEach((name,i)=>{
-  const angle = i * Math.PI / 6 + Math.PI / 2;
-  const button = document.createElement("button");
-  button.className = "branch";
-  button.textContent = name;
-  button.style.left =
-    (50 + 41 * Math.cos(angle)) + "%";
-  button.style.top =
-    (50 + 41 * Math.sin(angle)) + "%";
-  button.onclick = ()=>{
-    selected = i;
-    update();
-  };
-  dial.appendChild(button);
-});
-
-function update(){
-  const now = new Date();
-  const zone = "Asia/Shanghai";
-
-  const hour = Number(
-    new Intl.DateTimeFormat("en-GB",{
-      timeZone:zone,
-      hour:"2-digit",
-      hourCycle:"h23"
-    }).format(now)
-  );
-
-  const current = Math.floor((hour+1)/2)%12;
-  const index = selected === null ? current : selected;
-
-  document.getElementById("date").textContent =
-    now.toLocaleDateString("zh-CN",{
-      timeZone:zone,
-      year:"numeric",
-      month:"long",
-      day:"numeric",
-      weekday:"long"
-    }) + " · 北京时间";
-
-  document.getElementById("time").textContent =
-    now.toLocaleTimeString("en-GB",{
-      timeZone:zone,
-      hour12:false
-    });
-
-  document.getElementById("hour").textContent =
-    branches[index]+"时";
-
-  document.getElementById("range").textContent =
-    ranges[index];
-
-  document.getElementById("moment").textContent =
-    branches[index]+"时";
-
-  document.querySelectorAll(".branch").forEach((b,i)=>{
-    b.classList.toggle("active",i===index);
-  });
-}
-
-function resetTime(){
-  selected=null;
-  update();
-}
-
-update();
-setInterval(update,1000);
-</script>
-
-</body>
-</html>
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details></section><footer>知时 · 太乙 V1.0 试运行版</footer></main>
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.js"></script><script>
+const G='乾 坤 屯 蒙 需 讼 师 比 小畜 履 泰 否 同人 大有 谦 豫 随 蛊 临 观 噬嗑 贲 剥 复 无妄 大畜 颐 大过 坎 离 咸 恒 遯 大壮 晋 明夷 家人 睽 蹇 解 损 益 夬 姤 萃 升 困 井 革 鼎 震 艮 渐 归妹 丰 旅 巽 兑 涣 节 中孚 小过 既济 未济'.split(' '), S='甲乙丙丁戊己庚辛壬癸', Z='子丑寅卯辰巳午未申酉戌亥', J=Array.from({length:60},(_,i)=>S[i%10]+Z[i%12]);
+const mod=(n,m)=>((n%m)+m)%m, cyc=(n,m)=>mod(n-1,m)+1, hex=n=>String.fromCodePoint(0x4dc0+cyc(n,64)-1)+' '+G[cyc(n,64)-1];
+const parts=t=>{let d=new Date(t+28800000);return [d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()]};
+function core(t){let [y,m,d,h]=parts(t),days=Math.round((Date.UTC(y,m-1,d)-Date.UTC(1900,11,21))/86400000),a=(708011105+days-1)*12+Math.floor((h+1)/2)+1;return {a,ju:cyc(a,72),g:cyc(a,64),z:mod(Math.floor((h+1)/2),12)}}
+const weights={木:11,火:9,水:7,金:13,土:15}, groups=['甲乙寅卯','丙丁巳午','壬癸亥子','庚辛申酉','戊己辰戌丑未'], w=c=>[11,9,7,13,15][groups.findIndex(s=>s.includes(c))];
+const ny='金火木土金火水土金木水土火木水金火木土金火水土金木水土火木水';
+// King Wen lower/upper trigrams encoded as bottom-first binary values.
+const pairs='77 00 12 26 72 27 20 02 73 57 70 07 57 75 40 01 13 64 30 03 15 46 04 10 17 74 14 36 22 55 43 61 47 71 05 50 53 35 42 21 34 13 37 76 03 60 23 62 53 65 11 44 43 31 51 54 66 33 26 32 36 14 52 25'.split(' ');
+// Explicit standard King Wen lower/upper mapping (binary trigram: 乾7兑3离5震1巽6坎2艮4坤0).
+const bits='77 00 12 26 72 27 20 02 76 37 70 07 57 75 40 01 13 64 30 06 15 54 04 10 17 74 14 63 22 55 43 61 47 71 05 50 56 35 42 21 34 16 73 67 03 60 23 62 35 65 11 44 46 31 51 45 66 33 26 32 36 14 52 25'.split(' ');
+// Use canonical trigram names to avoid ambiguity in bit conversion.
+const tr='乾乾 坤坤 震坎 坎艮 乾坎 坎乾 坎坤 坤坎 乾巽 兑乾 乾坤 坤乾 离乾 乾离 艮坤 坤震 震兑 巽艮 兑坤 坤巽 震离 离艮 坤艮 震坤 震乾 乾艮 震艮 巽兑 坎坎 离离 艮兑 巽震 艮乾 乾震 坤离 离坤 离巽 兑离 艮坎 坎震 兑艮 震巽 乾兑 巽乾 坤兑 巽坤 坎兑 巽坎 离兑 巽离 震震 艮艮 艮巽 兑震 离震 艮离 巽巽 兑兑 坎巽 兑坎 兑巽 艮震 离坎 坎离'.split(' '), tv={乾:7,兑:3,离:5,震:1,巽:6,坎:2,艮:4,坤:0}, masks=tr.map(x=>tv[x[0]]+8*tv[x[1]]);
+function change(n,p){let b=masks[cyc(n,64)-1],yang=!!(b&(1<<(p-1))),c=masks.indexOf(b^(1<<(p-1)))+1;return {yao:p===1?'初'+(yang?'九':'六'):p===6?'上'+(yang?'九':'六'):(yang?'九':'六')+'二三四五'[p-2],changed:hex(c)}}
+function flow(t){if(typeof Solar==='undefined')throw Error('历法库未加载，积时功能仍可使用');let [y,m,d,h,mi]=parts(t),l=Solar.fromYmdHms(y,m,d,h,mi,0).getLunar(),p=l.getEightChar();p.setSect(1);let gz=[p.getYear(),p.getMonth(),p.getDay(),p.getTime()],idx=gz.map(x=>J.indexOf(x));if(idx.some(i=>i<0))throw Error('干支解析失败');let base=cyc(gz.reduce((a,x,i)=>a+w(x[0])+w(x[1])+weights[ny[Math.floor(idx[i]/2)]],55),64),mo=base+2+Math.abs(l.getMonth()),da=mo+idx[2]+1,hr=da+Z.indexOf(gz[3][1])+1;let jq=l.getPrevJieQi().getName(),dun='冬至 小寒 大寒 立春 雨水 惊蛰 春分 清明 谷雨 立夏 小满 芒种'.split(' ').includes(jq)?'阳遁':'阴遁';return {gz,lunar:l.getMonthInChinese()+'月'+l.getDayInChinese(),jq,dun,nums:[base,mo,da,hr],...change(hr,idx[3]%6+1)}}
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');let last='';function render(){let t=Date.now(),[y,m,d,h,mi,s]=parts(t),c=core(t);$('clock').textContent=[h,mi,s].map(pad).join(':');$('date').textContent=`北京时间 ${y}年${m}月${d}日 · ${Z[c.z]}时`;let key=[y,m,d,h,mi].join();if(key===last)return;last=key;$('core').innerHTML=`<div class="tile">积时<br>${c.a}</div><div class="tile">局数<br>${c.ju} 局</div><div class="tile">积时值时卦<br>${hex(c.g)}</div><div class="tile" id="dun">阴阳遁待加载</div>`;let start=t-((h+1)%2*3600000+mi*60000+s*1000+t%1000);try{let f=flow(t);$('calendar').textContent=f.lunar+' · '+f.jq+' · '+f.gz.join(' ');$('dun').textContent=f.dun+'（节气分组）';$('flow').innerHTML='<div class="grid">'+f.nums.map((n,i)=>`<div class="tile">${'年月日时'[i]}卦<br><span class="big">${hex(n)}</span></div>`).join('')+'</div><p>直事爻：'+f.yao+'　变卦：'+f.changed+'</p>'}catch(e){$('flow').textContent=e.message} $('future').innerHTML=Array.from({length:12},(_,i)=>{let x=start+(i+1)*7200000,k=core(x),p=parts(x),label=`${p[1]}/${p[2]} ${pad(p[3])}:00 ${Z[k.z]}时`,v;try{let f=flow(x);v=hex(f.nums[3])+' · '+f.yao+' → '+f.changed}catch{v='积时卦 '+hex(k.g)}return `<div class="row"><span>${label}</span><span>${v}</span></div>`}).join('')}
+$('check').onclick=()=>{let t=Date.parse($('query').value+'+08:00');if(!Number.isFinite(t))return;let c=core(t),v=`积时 ${c.a} · ${c.ju}局 · ${hex(c.g)}`;try{let f=flow(t);v+='；流时 '+hex(f.nums[3])+' '+f.yao+' → '+f.changed}catch{}$('result').textContent=v};render();setInterval(render,1000);$('check').click();
+</script></body></html>
