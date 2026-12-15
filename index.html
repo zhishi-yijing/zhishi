@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#9bcce5">
+<title>知时 · 太乙</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(160deg,#89c2df,#e1eff7);
+  color: #294b60;
+  font-family: "Songti SC", serif;
+  text-align: center;
+}
+header {
+  padding: 45px 15px 15px;
+}
+h1 {
+  font-size: 38px;
+  font-weight: normal;
+  letter-spacing: 12px;
+  margin: 0;
+}
+.subtitle {
+  letter-spacing: 5px;
+  font-size: 13px;
+  opacity: .65;
+}
+#date {
+  margin-top: 24px;
+  font-size: 15px;
+}
+#time {
+  font-size: 32px;
+  margin: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.dial {
+  position: relative;
+  width: min(88vw,420px);
+  aspect-ratio: 1;
+  margin: 30px auto;
+  border: 2px solid #ffffff65;
+  border-radius: 50%;
+  box-shadow: 0 0 25px #ffffff35;
+}
+.branch {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  border: 0;
+  background: transparent;
+  color: #52788b88;
+  font-family: inherit;
+  font-size: 27px;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+}
+.branch.active {
+  color: #152f40;
+  font-size: 40px;
+  font-weight: bold;
+}
+.center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 58%;
+  transform: translate(-50%,-50%);
+}
+#hour {
+  font-size: 30px;
+  letter-spacing: 6px;
+}
+#range {
+  margin-top: 10px;
+  font-size: 14px;
+}
+.symbol {
+  color: #b5a16c;
+  font-size: 42px;
+  margin-bottom: 15px;
+}
+button.reset {
+  background: #ffffff55;
+  border: 1px solid #ffffff99;
+  border-radius: 25px;
+  padding: 10px 25px;
+  color: #294b60;
+}
+.panel {
+  margin: 25px auto;
+  width: 88%;
+  max-width: 420px;
+  background: #ffffff30;
+  border-radius: 20px;
+  padding: 20px;
+  line-height: 2.2;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 12px;
+}
+.label {
+  font-size: 12px;
+  opacity: .65;
+}
+.value {
+  font-size: 17px;
+}
+footer {
+  padding: 15px 15px 35px;
+  font-size: 12px;
+  letter-spacing: 3px;
+  opacity: .65;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>知时</h1>
+  <p class="subtitle">观势 · 蓄势 · 用势</p>
+  <div id="date"></div>
+  <div id="time"></div>
+</header>
+
+<div class="dial" id="dial">
+  <div class="center">
+    <div class="symbol">☯</div>
+    <div id="hour"></div>
+    <div id="range"></div>
+    <p>流时卦 · 待接入</p>
+  </div>
+</div>
+
+<button class="reset" onclick="resetTime()">
+  返回当下
+</button>
+
+<div class="panel">
+  <div class="grid">
+    <div>
+      <div class="label">体</div>
+      <div class="value">无妄</div>
+    </div>
+    <div>
+      <div class="label">度</div>
+      <div class="value">九五</div>
+    </div>
+    <div>
+      <div class="label">年势</div>
+      <div class="value">待校验</div>
+    </div>
+    <div>
+      <div class="label">月局</div>
+      <div class="value">待校验</div>
+    </div>
+    <div>
+      <div class="label">日境</div>
+      <div class="value">待校验</div>
+    </div>
+    <div>
+      <div class="label">时机</div>
+      <div class="value" id="moment"></div>
+    </div>
+  </div>
+  <hr style="border:0;border-top:1px solid #ffffff70">
+  <div>用 · 流时卦</div>
+  <div class="label">算法校验后接入</div>
+</div>
+
+<footer>
+  守正 · 知度 · 察势 · 应变
+  <br>知时 V1.0
+</footer>
+
+<script>
+const branches = [
+  "子","丑","寅","卯","辰","巳",
+  "午","未","申","酉","戌","亥"
+];
+
+const ranges = [
+  "23:00 — 01:00",
+  "01:00 — 03:00",
+  "03:00 — 05:00",
+  "05:00 — 07:00",
+  "07:00 — 09:00",
+  "09:00 — 11:00",
+  "11:00 — 13:00",
+  "13:00 — 15:00",
+  "15:00 — 17:00",
+  "17:00 — 19:00",
+  "19:00 — 21:00",
+  "21:00 — 23:00"
+];
+
+let selected = null;
+const dial = document.getElementById("dial");
+
+branches.forEach((name,i)=>{
+  const angle = i * Math.PI / 6 + Math.PI / 2;
+  const button = document.createElement("button");
+  button.className = "branch";
+  button.textContent = name;
+  button.style.left =
+    (50 + 41 * Math.cos(angle)) + "%";
+  button.style.top =
+    (50 + 41 * Math.sin(angle)) + "%";
+  button.onclick = ()=>{
+    selected = i;
+    update();
+  };
+  dial.appendChild(button);
+});
+
+function update(){
+  const now = new Date();
+  const zone = "Asia/Shanghai";
+
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB",{
+      timeZone:zone,
+      hour:"2-digit",
+      hourCycle:"h23"
+    }).format(now)
+  );
+
+  const current = Math.floor((hour+1)/2)%12;
+  const index = selected === null ? current : selected;
+
+  document.getElementById("date").textContent =
+    now.toLocaleDateString("zh-CN",{
+      timeZone:zone,
+      year:"numeric",
+      month:"long",
+      day:"numeric",
+      weekday:"long"
+    }) + " · 北京时间";
+
+  document.getElementById("time").textContent =
+    now.toLocaleTimeString("en-GB",{
+      timeZone:zone,
+      hour12:false
+    });
+
+  document.getElementById("hour").textContent =
+    branches[index]+"时";
+
+  document.getElementById("range").textContent =
+    ranges[index];
+
+  document.getElementById("moment").textContent =
+    branches[index]+"时";
+
+  document.querySelectorAll(".branch").forEach((b,i)=>{
+    b.classList.toggle("active",i===index);
+  });
+}
+
+function resetTime(){
+  selected=null;
+  update();
+}
+
+update();
+setInterval(update,1000);
+</script>
+
+</body>
+</html>
