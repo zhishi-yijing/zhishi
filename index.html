@@ -370,7 +370,7 @@ function daoMatchOriginal(s,r){
  return null;
 }
 // 新增文化规则只接管旧版未匹配的结构。无分数，无随机，不以宫位或算数大小决定主题。
-function daoMatch(s,r){
+function daoMatchSpecific(s,r){
  const previous=daoMatchOriginal(s,r);if(previous)return previous;
  const f=daoAnalyze(s,r);if(!f.voidConsistency)return null;
  const P=f.positions,R=f.relationships,has=x=>P[x].gong!==null,rel=(x,y)=>R[x][y],eq=(x,y)=>['同宫','比和'].includes(rel(x,y)),same=(x,y)=>rel(x,y)==='同宫',birth=(x,y)=>rel(x,y)==='生',ctrl=(x,y)=>rel(x,y)==='克',clash=(x,y)=>ctrl(x,y)||ctrl(y,x);
@@ -406,6 +406,59 @@ function daoMatch(s,r){
  }
  return null;
 }
+// 文化参读扩展层：优先保留原有精确结构规则；仅在其未命中时按实际关系选择经文。
+// 不将广义参读冒充原有严格条件，亦不改变太乙计算或赋予格局吉凶评分。
+function daoMatch(s,r){
+ const exact=daoMatchSpecific(s,r);if(exact)return exact;
+ const f=daoAnalyze(s,r);if(!f.voidConsistency)return null;
+ const P=f.positions,R=f.relationships,has=x=>P[x].gong!==null;
+ const rel=(x,y)=>R[x][y],birth=(x,y)=>rel(x,y)==='生',ctrl=(x,y)=>rel(x,y)==='克',clash=(x,y)=>ctrl(x,y)||ctrl(y,x),eq=(x,y)=>['比和','同宫'].includes(rel(x,y));
+ const roles=['H','A','D','h','a','d'],active=roles.filter(has),missing=roles.filter(x=>!has(x)),groups=[['H','h'],['A','a'],['D','d']];
+ const line=(x,y)=>P[x].name+({'同宫':'与'+P[y].name+'同宫','比和':'与'+P[y].name+'比和','生':'生'+P[y].name,'受生':'受'+P[y].name+'生','克':'克'+P[y].name,'受克':'受'+P[y].name+'克'}[rel(x,y)]);
+ const edges=active.concat('T').flatMap(x=>active.concat('T').filter(y=>x!==y).map(y=>[x,y]));
+ const fact=(id,condition,why,meaning)=>({id,entry:daoTextById[id],tier:'reference',condition,why:[...new Set(why)].join('；')+'。',meaning,features:f});
+ const central=['H','A','D'].filter(has).map(x=>line(x,'T'));
+ const absent=missing.length?missing.map(x=>P[x].name).join('、')+'无将':'';
+ const support=edges.find(([x,y])=>birth(x,y)&&groups.some(([g,v])=>x===v||y===v));
+ if(!has('H')&&!has('A'))return fact('still','主客大将均无将',[absent,...central], '使心境虚明，坚定地保持宁静。王弼以虚静为体察事物本真的根本。主客大将均缺位，可借此参读虚静观变之义；无将并不等同于现实中不能行动。');
+ // 有缺位时区分有生助关系和单纯缺位；不把缺位本身判为吉或凶。
+ if(missing.length){
+  if(support)return fact('space','有将与无将并存，且有位角色间存在相生',[absent,line(...support),...central], '器物的实体提供便利，空虚处使它发挥功用。王弼强调有赖无而为用。格局中有位、缺位与生助并存，可由此参读有无相用之理；缺位本身不代表现实利益或损失。');
+  return fact('stop','至少一将缺位，未见上述参将相生结构',[absent,...central], '懂得满足便不致因贪求而受辱，懂得适可而止便能避免危险，从而可以长久。联系将位有缺的结构，可参读知足知止之义，辨明已具备和尚未具备的条件，而不由缺位推定现实结果。');
+ }
+ // 主、客、定三组齐备时，先考察同源，再考察主客、中心、其余制约及相生。
+ for(const [g,v,eye,count] of [['H','h',r.wc,r.home],['A','a',r.sf,r.away]]){
+  if(r.dm===eye&&r.fixed===count&&rel('D',g)==='同宫'&&rel('d',v)==='同宫'){
+   const other=g==='H'?'A':'H',conflict=clash(g,other)||clash(g,'T');
+   return fact(conflict?'limits':'simple','定目、定算及定大小将与主或客一组重合',['定目与'+(g==='H'?'文昌':'始击')+'同位、同算',line('D',g),line('d',v),line(g,other),line(g,'T')], conflict?'知道自己有所不知，才是高明；不知却自以为知，便是认识上的弊病。格局中定与主或客有同源重合，且仍有相克关系，宜参读辨明认识限度、不把重复信息当成独立证据之义。':'减少多余的追求，有助于把握根本；追求过多容易使人迷惑。王弼以少能得本释此。格局中定与主或客同位同算，可借此参读辨别同源信息、抓住根本的思想。');
+  }
+ }
+ if(clash('H','A')){
+  const c=ctrl('H','A')?'H':'A',v=c==='H'?'A':'H',a=v==='H'?'h':'a';
+  if(ctrl(a,c))return fact('softpath','主客大将相克，受克一方参将反克施克者',[line(c,v),line(a,c),...central], '天下最柔弱的事物能够穿行于最坚硬的事物之间。王弼以气无处不入说明柔弱的通达。参将形成反向制约，可借此参读间接与灵活的作用，不将某一生克关系等同于最终胜负。');
+  return fact('counter','主客大将相克，未见受克方参将反克施克者',[line(c,v),line(a,c),...central], '正因为不与人争夺，才不会招致怨尤。老子以水滋养万物而不争高下说明水德。主客大将存在相克关系，可借此参读不争与处理分歧的思想，而非判断哪一方必胜。');
+ }
+ const centralClash=['H','A','D'].find(x=>clash(x,'T'));
+ if(centralClash){
+  const affected=ctrl(centralClash,'T')?'T':centralClash,assist=active.find(x=>x!==affected&&birth(x,affected));
+  if(assist)return fact('adapt','大将与太乙相克，受克角色另有相生关系',[line(centralClash,'T'),line(assist,affected),...central], '柔弱是道发挥作用的方式。王弼以柔弱与通达相联系。此处既有相克也有相生的另一条关系，可参读不僵化、不强制而寻求转圜的思想。');
+  return fact('middle','大将与太乙相克，所选受克角色无其他有位角色直接生助',[line(centralClash,'T'),...central], '言说过多容易走到穷尽，不如守住内在的虚静与中道。王弼指出过度人为干预反而失去事物本有的作用。格局存在中心制约，可借此参读保持分际、避免过度干预的思想。');
+ }
+ const self=groups.find(([g,v])=>ctrl(v,g));
+ if(self)return fact('self','参将克本方大将',[line(self[1],self[0]),...central], '能够战胜他人说明有力量，能够克服自身欲望和偏执才是真正的强大。王弼强调用力于己胜过用力于人。参将制约本方大将，可借此参读反省自身的思想。');
+ const pressure=edges.find(([x,y])=>ctrl(x,y));
+ if(pressure){
+  const [x,y]=pressure,aid=active.concat('T').find(z=>z!==y&&birth(z,y));
+  if(aid)return fact('rectitude','同一有位角色同时受克与受生',[line(x,y),line(aid,y),...central], '圣人方正，却不以方正割伤他人。王弼强调以正当原则引导事物，而不以原则伤害他人。格局中扶助与制约并存，可借此参读坚持原则而注意方式的思想。');
+  return fact('early','主客及太乙之间无直接相克，但其他有位角色间有相克',[line(x,y),...central], '在事情尚未发生时着手，在秩序尚未紊乱时治理。王弼注释着眼于事态尚安、征兆未显之时。此处可从局部制约关系参读及早辨明关系、提前准备的思想，不据此预断现实变化。');
+ }
+ const growing=edges.find(([x,y])=>birth(x,y));
+ if(growing)return fact('natural','全部有位角色间无相克，存在相生',[line(...growing),...central], '人取法地，地取法天，天取法道，道遵循其本然。王弼指出道不违背自然，乃得其性。格局有相生而无相克，可借此参读尊重事物自身条件与规律之义。');
+ if(edges.every(([x,y])=>eq(x,y)))return fact('enough','全部有位角色均比和或同宫',central, '知道满足的人才是真正富足的人。王弼以知足而不自失解释这种富足。格局中各有位角色五行相同，可参读重视已有条件、不过度求取的思想。');
+ // 理论上有效五行关系均已覆盖；异常数据仍不强行配经。
+ return null;
+}
+
 function daoDescribe(f){
  const ids=Object.keys(f.positions),desc=(x,y)=>{const a=f.positions[x],b=f.positions[y],r=f.relationships[x][y];return r==='无将'?a.name+'／'+b.name+'有缺位':a.name+'（'+a.element+'）'+(r==='同宫'?'与'+b.name+'（'+b.element+'）同宫':r==='比和'?'与'+b.name+'（'+b.element+'）比和':r==='生'?'生'+b.name+'（'+b.element+'）':r==='受生'?'受'+b.name+'（'+b.element+'）生':r==='克'?'克'+b.name+'（'+b.element+'）':'受'+b.name+'（'+b.element+'）克')};
  const groups=[['H','A'],['H','T'],['A','T'],['h','H'],['h','A'],['h','T'],['a','A'],['a','H'],['a','T'],['h','a'],['D','T'],['D','H'],['D','A'],['d','T'],['d','H'],['d','A'],['d','D'],['D','h'],['D','a'],['d','h'],['d','a']];
@@ -416,21 +469,21 @@ function daoRender(s,r){
  const box=$('tyDao'),panel=$('tyDaoDetail'),btn=$('tyDaoQuote');
  try{
   const key=JSON.stringify([s.gong,s.ju,s.dun,r.wc,r.sf,r.dm,r.home,r.away,r.fixed,r.homeG,r.awayG,r.fixedG,r.homeV,r.awayV,r.fixedV]);
-  if(key===daoLastKey)return;daoLastKey=key;panel.hidden=true;btn.setAttribute('aria-expanded','false');box.hidden=true;box.removeAttribute('data-match');
+  if(key===daoLastKey)return;daoLastKey=key;panel.hidden=true;btn.setAttribute('aria-expanded','false');box.hidden=true;box.removeAttribute('data-match');box.removeAttribute('data-tier');
   const m=daoMatch(s,r);if(!m){$('tyDaoTheme').textContent='';btn.textContent='';panel.replaceChildren();return}
   const e=m.entry;$('tyDaoTheme').textContent=e.theme;btn.textContent=e.quote;
   // 仅精简文化注解显示，不改变 daoMatch、经典库或任何推算函数。
-  const R=m.features.relationships,example=m.id==='counter'&&['比和','同宫'].includes(R.H.T)&&R.A.H==='克'&&R.h.A==='克';
+  const R=m.features.relationships,example=m.tier!=='reference'&&m.id==='counter'&&['比和','同宫'].includes(R.H.T)&&R.A.H==='克'&&R.h.A==='克';
   const why=example?'主将与太乙'+(R.H.T==='同宫'?'同宫':'比和')+'，客将克主，主参将反克客将，主客相互制约。':m.why;
-  const meaning=e.meaning;
+  const meaning=m.meaning??e.meaning;
   const chapterDigits='零一二三四五六七八九',n=e.chapter,chapter=n<10?chapterDigits[n]:(n<20?'十':chapterDigits[Math.floor(n/10)]+'十')+(n%10?chapterDigits[n%10]:'');
   const source=document.createElement('p');source.className='ty-dao-source';source.textContent='《道德经》第'+chapter+'章';source.title=daoClassicLibrary.edition+' · PDF第'+e.pages.join('、')+'页（简体转写，现代标点）';
   const paragraph=(label,value,info)=>{const block=document.createElement('div'),heading=document.createElement('span'),p=document.createElement('p');block.className='ty-dao-paragraph';heading.className='ty-dao-label';heading.textContent=label;heading.title=info;p.textContent=value;block.append(heading,p);return block};
   const noteLabel=(e.noteScope.startsWith('本章首段')||e.noteScope.startsWith('本段注'))?'王弼注（段注）':e.noteScope.startsWith('同章前句')?'王弼注（同章前句）':e.noteScope.startsWith('本句前半句')?'王弼注（前半句）':e.noteScope.startsWith('本句及下句')?'王弼注（合注）':'王弼注';
-  panel.replaceChildren(source,paragraph(noteLabel,e.note,e.noteScope),paragraph('格局',why,e.condition+'；现代文化匹配，非太乙古法。'),paragraph('释义',meaning,'现代文化释义，供修身与处事参考。'));box.dataset.match=m.id;box.hidden=false;
- }catch(e){daoLastKey='';box.hidden=true;panel.hidden=true;btn.setAttribute('aria-expanded','false');box.removeAttribute('data-match');console.warn('道德经文化注解暂未匹配',e.message)}
+  panel.replaceChildren(source,paragraph(noteLabel,e.note,e.noteScope),paragraph(m.tier==='reference'?'格局参读':'格局',why,(m.condition??e.condition)+'；现代文化参读，非太乙古法。'),paragraph('释义',meaning,'现代文化释义，供修身与处事参考。'));box.dataset.match=m.id;box.dataset.tier=m.tier??'specific';btn.setAttribute('aria-label',e.quote+(m.tier==='reference'?'（格局参读，点击展开）':'（点击展开）'));box.hidden=false;
+ }catch(e){daoLastKey='';box.hidden=true;panel.hidden=true;btn.setAttribute('aria-expanded','false');box.removeAttribute('data-match');box.removeAttribute('data-tier');console.warn('道德经文化注解暂未匹配',e.message)}
 }
-function daoClear(){daoLastKey='';$('tyDao').hidden=true;$('tyDao').removeAttribute('data-match');$('tyDaoDetail').hidden=true;$('tyDaoQuote').setAttribute('aria-expanded','false')}
+function daoClear(){daoLastKey='';$('tyDao').hidden=true;$('tyDao').removeAttribute('data-match');$('tyDao').removeAttribute('data-tier');$('tyDaoDetail').hidden=true;$('tyDaoQuote').setAttribute('aria-expanded','false')}
 $('tyDaoQuote').addEventListener('click',()=>{const p=$('tyDaoDetail'),b=$('tyDaoQuote');p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden))});
 
 function taiyiRender(t){let on=mode==='world';$('tyCurrent').hidden=!on;let showPal=taiyiSyncFutureView();if(!on)return;try{let f=taiyiFour(t),k=taiyiCurrentKind,s=f[k],m=taiyiPalaceMeta[s.gong],futureK=taiyiFutureKind,fs=f[futureK];let key=JSON.stringify([k,s.ju,s.gong,s.dun,taiyiTitle(f,k),tyFormationBranch(f,k),selected]);if(key!==taiyiCurrentCache){taiyiCurrentCache=key;taiyiSetTabs('tyCurrentTabs',k);taiyiDraw(s.gong);daoRender(s,tyFormationShow(f,k));$('tyWheelTime').textContent=taiyiTitle(f,k);$('tyWheelPalace').textContent=m[0]+'宫';$('tyWheelDirection').textContent=m[2]+' · '+m[3];$('tyWheel').setAttribute('aria-label','太乙所在 '+m[0]+'宫 '+m[2]);$('tyState').textContent=s.dun+' · 第'+s.ju+'局';$('tyProgress').textContent='入宫第'+s.phase+taiyiUnits[k];$('tyReference').textContent=m[4];$('tySaying').textContent=m[5];$('tyNext').textContent='下次换宫　'+taiyiCurrentStamp(taiyiFuture(t,k,1)[0].time,t,k);$('tyNextJu').textContent='下次换局　'+taiyiCurrentStamp(tyFormationFuture(t,k,1)[0].time,t,k);$('tyCalc').textContent=taiyiBasisText(f,k);$('tyCurrentError').hidden=true}tyFormationFutureRender(t,futureK,f);let fk=JSON.stringify([futureK,fs.ju,fs.dun,fs.gong,selected]);if(showPal&&fk!==taiyiFutureCache){taiyiFutureCache=fk;$('tyFutureNow').textContent=taiyiPalaceMeta[fs.gong][1]+' '+taiyiPalaceMeta[fs.gong][0]+'宫';$('tyFuturePhase').textContent=fs.dun+' · 第'+fs.ju+'局 · 三'+taiyiUnits[futureK]+'一宫';let box=$('tyFutureRows');box.replaceChildren();for(let rec of taiyiFuture(t,futureK)){let r=document.createElement('button'),left=document.createElement('span'),right=document.createElement('span'),p=taiyiPalaceMeta[rec.gong],prior=taiyiPalaceMeta[rec.from];r.type='button';r.className='ty-future-row';left.textContent=taiyiCompactStamp(rec.time,t,futureK);let small=document.createElement('small');small.textContent=prior[0]+' → '+p[0];left.append(small);right.textContent=p[1]+' '+p[0]+'宫';let sub=document.createElement('small');sub.textContent=p[2]+' · '+p[3]+' · '+rec.dun;right.append(sub);r.append(left,right);r.onclick=()=>{selected=rec.time;taiyiCurrentKind=futureK;refresh()};box.append(r)}}}catch(e){daoClear();taiyiCurrentCache=taiyiFutureCache='';$('tyCurrentError').hidden=false;$('tyCurrentError').textContent='落宫计算：'+e.message;$('tyFutureRows').textContent='落宫暂不可用';}}
