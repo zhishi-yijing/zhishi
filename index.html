@@ -116,7 +116,48 @@ body.motion .dial button.active{text-shadow:0 0 12px #397c6d33}body.motion .taij
 /* 道德经释义为固定的最后一段；原文16px，释义为其95%。 */
 #tyCurrent #tyDaoDetail .ty-dao-paragraph:last-child{color:var(--ink);font-size:15.2px;font-weight:400;line-height:1.8}
 #tyCurrent #tyDaoDetail .ty-dao-paragraph:last-child p{margin-top:8px}
-</style></head><body><main><header><h1>知 时</h1><div class="muted">观势 · 蓄势 · 用势</div><div id="date"></div><div id="clock"></div><div class="dial" id="dial"><svg class="dial-track" viewBox="0 0 100 100" aria-hidden="true"><circle id="timeArc" cx="50" cy="50" r="49" pathLength="100" transform="rotate(90 50 50)" stroke-dasharray="0 100"/><circle class="marker" id="timeMarker" cx="50" cy="99" r="0.55"/></svg><div class="dial-center"><div class="taiji" id="soundToggle" role="button" tabindex="0" aria-label="静听：点击播放或暂停，长按音量设置" aria-pressed="false"><svg viewBox="0 0 100 100" aria-label="太极"><circle cx="50" cy="50" r="47" fill="#D9EFEB" stroke="currentColor" stroke-width="2"/><path d="M50 3 A47 47 0 0 1 50 97 A23.5 23.5 0 0 1 50 50 A23.5 23.5 0 0 0 50 3" fill="currentColor"/><circle cx="50" cy="26.5" r="7" fill="currentColor"/><circle cx="50" cy="73.5" r="7" fill="#D9EFEB"/></svg></div><strong id="dialHour"></strong><span id="dialRange"></span><span id="dialStatus"></span></div></div><button id="nowButton">返回当下</button></header><nav class="tabs"><button id="worldTab" aria-pressed="true">天地版</button><button id="personTab" aria-pressed="false">个人版</button></nav><section id="personPanel" hidden><details open><summary>出生设置</summary><label>出生时间（公历，北京时间或自行校正）<input type="datetime-local" id="birth"></label><label>性别 <select id="sex"><option value="male">男</option><option value="female">女</option></select></label><label>行年 <select id="ageMode"><option value="full">周岁</option><option value="lunar">农历虚岁</option><option value="virtual">公历年差加一</option></select></label><button id="saveBirth">保存</button> <button id="clearBirth">清除</button><small id="personalResult"></small></details></section><section class="overview" id="overview"></section><section id="tyCurrent" hidden><h2>太乙落宫</h2><nav class="tabs" id="tyCurrentTabs" aria-label="四计落宫"><button type="button" data-tykind="year" aria-pressed="true">年宫</button><button type="button" data-tykind="month" aria-pressed="false">月宫</button><button type="button" data-tykind="day" aria-pressed="false">日宫</button><button type="button" data-tykind="hour" aria-pressed="false">时宫</button></nav><div class="ty-ring"><svg id="tyWheel" viewBox="0 0 300 300" role="img"></svg><div class="ty-center"><span id="tyWheelTime"></span><small>太乙所在</small><strong id="tyWheelPalace"></strong><span id="tyWheelDirection"></span></div></div><div class="ty-info"><p id="tyState"></p><small id="tyProgress"></small><p id="tyNext" class="ty-next-standalone"></p><p><strong id="tyReference"></strong></p><p id="tySaying"></p></div><div class="ty-grid" id="tyFormationGrid" aria-label="太乙三目三算六将"><div><span>文昌</span><strong id="tyF_wc"></strong></div><div><span>始击</span><strong id="tyF_sf"></strong></div><div><span>定目</span><strong id="tyF_dm"></strong></div><div><span>主算</span><strong id="tyF_home"></strong></div><div><span>客算</span><strong id="tyF_away"></strong></div><div><span>定算</span><strong id="tyF_fixed"></strong></div><div><span>主大将</span><strong id="tyF_homeG"></strong></div><div><span>客大将</span><strong id="tyF_awayG"></strong></div><div><span>定大将</span><strong id="tyF_fixedG"></strong></div><div><span>主参将</span><strong id="tyF_homeV"></strong></div><div><span>客参将</span><strong id="tyF_awayV"></strong></div><div><span>定参将</span><strong id="tyF_fixedV"></strong></div></div><p id="tyNextJu" class="ty-next-standalone"></p><div id="tyDao" class="ty-info" hidden><p><strong id="tyDaoTheme"></strong></p><p><button type="button" id="tyDaoQuote" aria-expanded="false" aria-controls="tyDaoDetail"></button></p><div id="tyDaoDetail" hidden></div></div><details id="tyBasis"><summary>计算依据</summary><div id="tyBasisBody"><p id="tyExplainEyes"></p><p id="tyExplainCounts"></p><p id="tyExplainGenerals"></p><div id="tyTraditionalBasis"></div><p id="tyCalc"></p><p>建子换岁 · 十二节气换月（节月）<br>子初23:00换日 · 冬夏二至交节换遁<br>计神按入局积数取位，合神按值辰取位。</p><p>局数按72循环；24算一周，三算一宫，不入中五。</p></div></details><p id="tyCurrentError" hidden></p></section><section id="futureCard"><h2 id="futureHeading">未来卦势</h2><nav class="tabs" id="futureViewTabs" aria-label="未来推演" hidden><button type="button" data-futureview="gua" aria-pressed="true">未来卦势</button><button type="button" data-futureview="palace" aria-pressed="false">未来落宫</button><button type="button" data-futureview="formation" aria-pressed="false">未来格局</button></nav><nav class="tabs" id="periodTabs"><button data-period="year">年</button><button data-period="month">月</button><button data-period="day">日</button><button data-period="hour" aria-pressed="true">时</button></nav><div id="future"></div><div id="tyFuture" hidden><small>当前宫位</small><div id="tyFutureNow"></div><small id="tyFuturePhase"></small><div id="tyFutureRows"></div><p class="ty-scope">未来8次实际换宫 · 点击同步推演 · 返回当下恢复实时</p></div><div id="tyFutureFormation" hidden><div id="tyFormationNow"></div><div id="tyFormationRows"></div><p class="ty-formation-note">未来8个格局节点 · 一算一局 · 时计二至换遁亦列出</p><p id="tyFormationError" role="status" hidden></p></div><details><summary>指定时间推演</summary><label>北京时间 <input type="datetime-local" id="target"></label><button id="goTarget">推演</button> <button id="resetTarget">返回当下</button><small id="targetError"></small></details></section><dialog id="detail"><button id="closeDetail" aria-label="关闭">关闭 ×</button><div id="detailBody"></div></dialog></main>
+
+/* 格局分析：独立展示层，不参与四计、三目三算六将及经典注解运算。 */
+#tyCurrent #tyAnalysis{margin:10px 0 4px;text-align:center}
+#tyCurrent #tyAnalysis>summary,#tyCurrent .ty-analysis-evidence>summary{display:inline-block;list-style:none;cursor:pointer;padding:5px 8px;font-size:13px;color:var(--ink)}
+#tyCurrent #tyAnalysis>summary::-webkit-details-marker,#tyCurrent .ty-analysis-evidence>summary::-webkit-details-marker{display:none}
+#tyCurrent #tyAnalysis>summary::after,#tyCurrent .ty-analysis-evidence>summary::after{content:' ﹀';font-size:11px}
+#tyCurrent #tyAnalysis[open]>summary::after,#tyCurrent .ty-analysis-evidence[open]>summary::after{content:' ⌃'}
+.ty-analysis{color:var(--ink);font-size:14px;line-height:1.65;text-align:center;max-width:360px;margin:6px auto 12px;overflow-wrap:anywhere}
+.ty-analysis-group{padding:13px 0;border-top:1px solid #d9efeb}
+.ty-analysis-group:first-child{border-top:0;padding-top:5px}
+.ty-analysis h3{font-size:15px;font-weight:500;margin:0 0 12px;letter-spacing:.08em}
+.ty-analysis .ty-analysis-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;align-items:start}
+.ty-analysis .ty-analysis-cell{min-width:0;display:flex;flex-direction:column;gap:3px;align-items:center}
+.ty-analysis .ty-analysis-cell>span{color:var(--muted);font-size:13px}
+.ty-analysis .ty-analysis-cell>strong{font-size:16px;font-weight:500}
+.ty-analysis .ty-analysis-single{grid-column:1/-1;margin-top:3px}
+.ty-analysis .ty-analysis-note{font-size:12px;color:var(--muted);line-height:1.6;margin:2px 0}
+.ty-analysis p{margin:4px 0;line-height:1.7}
+.ty-analysis .ty-analysis-flags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:0 0 8px}
+.ty-analysis .ty-analysis-facts,.ty-analysis .ty-analysis-evidence-body{text-align:left;font-size:13px;line-height:1.7;padding:0 5px}
+.ty-analysis .ty-analysis-evidence-body p{margin:9px 0}
+.ty-analysis .ty-analysis-evidence-body strong{font-weight:500}
+.ty-analysis .ty-analysis-evidence{margin-top:8px}
+#tyCurrent #tyAnalysis[hidden]{display:none}
+/* 五典参校：仅格局分析内部排版 */
+.ty-analysis .ty-analysis-theme{font-size:16px;font-weight:500;letter-spacing:.09em;margin:4px 0 8px}
+.ty-analysis .ty-analysis-reading{white-space:pre-line;text-align:center;line-height:1.8;margin:6px 0}
+.ty-analysis .ty-analysis-evidence>summary,.ty-analysis .ty-analysis-book>summary{display:block;list-style:none;cursor:pointer;text-align:center;color:var(--ink);padding:7px 4px;font-size:13px}
+.ty-analysis .ty-analysis-evidence>summary::-webkit-details-marker,.ty-analysis .ty-analysis-book>summary::-webkit-details-marker{display:none}
+.ty-analysis .ty-analysis-evidence>summary::after{content:' ﹀';font-size:11px}
+.ty-analysis .ty-analysis-evidence[open]>summary::after{content:' ⌃'}
+.ty-analysis .ty-analysis-book{margin:5px 0}
+.ty-analysis .ty-analysis-book>summary{line-height:1.65;padding:9px 0}
+.ty-analysis .ty-analysis-book>summary::after{content:none}
+.ty-analysis .ty-analysis-book-title{display:block;font-size:14px;font-weight:500}
+.ty-analysis .ty-analysis-book-subtitle{display:block;font-size:12px;color:var(--muted)}
+.ty-analysis .ty-analysis-entry{padding:9px 0;text-align:left;line-height:1.7}
+.ty-analysis .ty-analysis-entry+.ty-analysis-entry{border-top:1px solid #d9efeb}
+.ty-analysis .ty-analysis-entry p{margin:4px 0 8px}
+.ty-analysis .ty-analysis-entry strong{display:block;margin:0 0 3px;font-weight:500}
+.ty-analysis .ty-analysis-entry .ty-analysis-note{font-size:12px}
+</style></head><body><main><header><h1>知 时</h1><div class="muted">观势 · 蓄势 · 用势</div><div id="date"></div><div id="clock"></div><div class="dial" id="dial"><svg class="dial-track" viewBox="0 0 100 100" aria-hidden="true"><circle id="timeArc" cx="50" cy="50" r="49" pathLength="100" transform="rotate(90 50 50)" stroke-dasharray="0 100"/><circle class="marker" id="timeMarker" cx="50" cy="99" r="0.55"/></svg><div class="dial-center"><div class="taiji" id="soundToggle" role="button" tabindex="0" aria-label="静听：点击播放或暂停，长按音量设置" aria-pressed="false"><svg viewBox="0 0 100 100" aria-label="太极"><circle cx="50" cy="50" r="47" fill="#D9EFEB" stroke="currentColor" stroke-width="2"/><path d="M50 3 A47 47 0 0 1 50 97 A23.5 23.5 0 0 1 50 50 A23.5 23.5 0 0 0 50 3" fill="currentColor"/><circle cx="50" cy="26.5" r="7" fill="currentColor"/><circle cx="50" cy="73.5" r="7" fill="#D9EFEB"/></svg></div><strong id="dialHour"></strong><span id="dialRange"></span><span id="dialStatus"></span></div></div><button id="nowButton">返回当下</button></header><nav class="tabs"><button id="worldTab" aria-pressed="true">天地版</button><button id="personTab" aria-pressed="false">个人版</button></nav><section id="personPanel" hidden><details open><summary>出生设置</summary><label>出生时间（公历，北京时间或自行校正）<input type="datetime-local" id="birth"></label><label>性别 <select id="sex"><option value="male">男</option><option value="female">女</option></select></label><label>行年 <select id="ageMode"><option value="full">周岁</option><option value="lunar">农历虚岁</option><option value="virtual">公历年差加一</option></select></label><button id="saveBirth">保存</button> <button id="clearBirth">清除</button><small id="personalResult"></small></details></section><section class="overview" id="overview"></section><section id="tyCurrent" hidden><h2>太乙落宫</h2><nav class="tabs" id="tyCurrentTabs" aria-label="四计落宫"><button type="button" data-tykind="year" aria-pressed="true">年宫</button><button type="button" data-tykind="month" aria-pressed="false">月宫</button><button type="button" data-tykind="day" aria-pressed="false">日宫</button><button type="button" data-tykind="hour" aria-pressed="false">时宫</button></nav><div class="ty-ring"><svg id="tyWheel" viewBox="0 0 300 300" role="img"></svg><div class="ty-center"><span id="tyWheelTime"></span><small>太乙所在</small><strong id="tyWheelPalace"></strong><span id="tyWheelDirection"></span></div></div><div class="ty-info"><p id="tyState"></p><small id="tyProgress"></small><p id="tyNext" class="ty-next-standalone"></p><p><strong id="tyReference"></strong></p><p id="tySaying"></p></div><div class="ty-grid" id="tyFormationGrid" aria-label="太乙三目三算六将"><div><span>文昌</span><strong id="tyF_wc"></strong></div><div><span>始击</span><strong id="tyF_sf"></strong></div><div><span>定目</span><strong id="tyF_dm"></strong></div><div><span>主算</span><strong id="tyF_home"></strong></div><div><span>客算</span><strong id="tyF_away"></strong></div><div><span>定算</span><strong id="tyF_fixed"></strong></div><div><span>主大将</span><strong id="tyF_homeG"></strong></div><div><span>客大将</span><strong id="tyF_awayG"></strong></div><div><span>定大将</span><strong id="tyF_fixedG"></strong></div><div><span>主参将</span><strong id="tyF_homeV"></strong></div><div><span>客参将</span><strong id="tyF_awayV"></strong></div><div><span>定参将</span><strong id="tyF_fixedV"></strong></div></div><p id="tyNextJu" class="ty-next-standalone"></p><details id="tyAnalysis"><summary>格局分析</summary><div id="tyAnalysisBody"></div></details><div id="tyDao" class="ty-info" hidden><p><strong id="tyDaoTheme"></strong></p><p><button type="button" id="tyDaoQuote" aria-expanded="false" aria-controls="tyDaoDetail"></button></p><div id="tyDaoDetail" hidden></div></div><details id="tyBasis"><summary>计算依据</summary><div id="tyBasisBody"><p id="tyExplainEyes"></p><p id="tyExplainCounts"></p><p id="tyExplainGenerals"></p><p id="tyCalc"></p><p>建子换岁 · 十二节气换月（节月）<br>子初23:00换日 · 冬夏二至交节换遁<br>计神按入局积数取位，合神按值辰取位。</p><p>局数按72循环；24算一周，三算一宫，不入中五。</p></div></details><p id="tyCurrentError" hidden></p></section><section id="futureCard"><h2 id="futureHeading">未来卦势</h2><nav class="tabs" id="futureViewTabs" aria-label="未来推演" hidden><button type="button" data-futureview="gua" aria-pressed="true">未来卦势</button><button type="button" data-futureview="palace" aria-pressed="false">未来落宫</button><button type="button" data-futureview="formation" aria-pressed="false">未来格局</button></nav><nav class="tabs" id="periodTabs"><button data-period="year">年</button><button data-period="month">月</button><button data-period="day">日</button><button data-period="hour" aria-pressed="true">时</button></nav><div id="future"></div><div id="tyFuture" hidden><small>当前宫位</small><div id="tyFutureNow"></div><small id="tyFuturePhase"></small><div id="tyFutureRows"></div><p class="ty-scope">未来8次实际换宫 · 点击同步推演 · 返回当下恢复实时</p></div><div id="tyFutureFormation" hidden><div id="tyFormationNow"></div><div id="tyFormationRows"></div><p class="ty-formation-note">未来8个格局节点 · 一算一局 · 时计二至换遁亦列出</p><p id="tyFormationError" role="status" hidden></p></div><details><summary>指定时间推演</summary><label>北京时间 <input type="datetime-local" id="target"></label><button id="goTarget">推演</button> <button id="resetTarget">返回当下</button><small id="targetError"></small></details></section><dialog id="detail"><button id="closeDetail" aria-label="关闭">关闭 ×</button><div id="detailBody"></div></dialog></main>
 <script src="./lunar.js"></script><audio id="ambientAudio" src="music.mp3" preload="none" loop></audio><dialog id="soundSettings"><strong>静听 · 音量</strong><p><input id="soundVolume" aria-label="音乐音量" type="range" min="0" max="1" step="0.05"></p><small>部分手机需使用系统音量键调节。</small><br><button id="soundClose">完成</button></dialog><div id="soundNotice" role="status" hidden></div><script>
 const G='乾 坤 屯 蒙 需 讼 师 比 小畜 履 泰 否 同人 大有 谦 豫 随 蛊 临 观 噬嗑 贲 剥 复 无妄 大畜 颐 大过 坎 离 咸 恒 遯 大壮 晋 明夷 家人 睽 蹇 解 损 益 夬 姤 萃 升 困 井 革 鼎 震 艮 渐 归妹 丰 旅 巽 兑 涣 节 中孚 小过 既济 未济'.split(' '), S='甲乙丙丁戊己庚辛壬癸', Z='子丑寅卯辰巳午未申酉戌亥', J=Array.from({length:60},(_,i)=>S[i%10]+Z[i%12]);
 const mod=(n,m)=>((n%m)+m)%m, cyc=(n,m)=>mod(n-1,m)+1, hex=n=>String.fromCodePoint(0x4dc0+cyc(n,64)-1)+' '+G[cyc(n,64)-1];
@@ -301,6 +342,130 @@ function tyTraditionalText(s,r){
  const a=tyTraditional(s,r),labels=['主算','客算','定算（数值参照）'];
  return ['算数性质：'+a.properties.map((v,i)=>labels[i]+' '+v.join('、')).join('；')+'。', '传统格局（基本位置条件）：'+(a.flags.length?a.flags.map(x=>x.label+'（'+x.condition+'）').join('；'):'本组未触发已实现的位置条件')+'。', ...(a.fixedRelations.length?['定目及定将位置：'+a.fixedRelations.join('；')+'。']:[]), ...(a.flanks.length?['夹持位置参照：'+a.flanks.join('；')+'。']:[]), '以上为算数及位置分类；完整提挟、内外、旺相等附加条件未定，不据此判定胜负。'];
 }
+// 格局分析只读取已排出的格局；不调用或修改任何推算公式。
+// 所有新标签仅采用可从影印原文落实的局部位置条件。更复杂的占断不作自动判定。
+const tyAnalysisSources={
+ count:['《太乙金镜式经》卷六，第二册 PDF第42—46页','三才者天地人也。若算中無十者無天。……十一以上為長，單九以下為短。','沿用前版已校验的数值分类；定算仅作数值参照，不将主客占法推广为定计占断。'],
+ harmony:['《太乙淘金歌》PDF第14页','正宮陽兮間屬陰。二目若在陽宮算得偶，入間神算得奇，即為和。','正宫与间神分类只用于文昌、始击的对应算数；与太乙所在宫的阴阳分组不是同一规则。'],
+ mask:['《太乙统宗宝鉴》卷四《释掩》，上册 PDF第72页','始擊加太乙宮為掩。','始击与太乙同位。'],
+ press:['《太乙统宗宝鉴》卷四《释迫》，上册 PDF第73—74页','主客大小將在太乙宮左右曰迫。','文昌或主客大小将与太乙相邻一辰或一宫；不扩展到未核定的附加条件。'],
+ gate:['《太乙统宗宝鉴》卷四《释关》，上册 PDF第75—76页','主客大小將自相同宮為之關。……客大小將犯文昌為客關主人，主大小將犯始擊為主關客。','主客大小将同宫，或主将同位始击、客将同位文昌；无将不参与。'],
+ prison:['《太乙统宗宝鉴》卷四《释囚》，上册 PDF第77页','文昌主客大小將同太乙宮總名曰囚。','文昌、主客大小将与太乙同位；无将不参与。'],
+ strike:['《太乙统宗宝鉴》卷四《释击》，上册 PDF第78—79页','始擊在太乙宮左右相凌之故也。','始击与太乙相邻一辰或一宫。'],
+ opposeGuest:['《太乙统宗宝鉴》卷四《释格》，上册 PDF第80页','始擊大小將所臨太乙宮相對為格。','始击或客大小将与太乙正对。'],
+ opposeHome:['《太乙统宗宝鉴》卷四《释对》，上册 PDF第82页','主目文昌所臨與太乙宮相對。','文昌与太乙正对；此版仅采用直接核明的文昌条件。'],
+ flank:['《太乙统宗宝鉴》卷四《释提挟》，上册 PDF第82页','若二目在間神相挾者為挾。','文昌与始击分别位于太乙左右紧邻的间神。仅实现这一明确子条件。'],
+ motion:['《太乙淘金歌》PDF第22页','若陳兵原野，旗鼓相望，先動為客，後應為主。若安居之時，先舉者為主，後動為客。','主客取法取决于具体情境，单凭排盘不能确定实际行动先后。'],
+ fixed:['《太乙淘金歌》PDF第21页','依數算來太乙前，亦如主客推之法，是為定計。','显示定目、定算及定将，并列其与太乙、主客将的实际位置关系；不单凭算数作胜负判定。'],
+ fiveState:['《太乙金镜式经》卷四《推五将发不发》，第一册PDF第128页','始擊將無掩擊，文昌將無囚迫，主客大小將無相關。','本条只核查原书所列掩击、囚迫、相关条件；不以单项位置分类替代完整传统断法。'],
+ gates:['《太乙统宗宝鉴》卷一《求四计八门直事所在术》，上册PDF第28—29页','餘以門率三十約之而一，所得為門數。','八门以开、休、生、伤、杜、景、死、惊为序，每三十算一门，二百四十算一周。年、月按现行积数取直事门；日时历元及二至门法未定，不推断门位。'],
+ threeGates:['《太乙金镜式经》卷四《推三门具不具》，第一册PDF第127页','三門者，謂開休生三門也。','此处区分三门名称与具否判定；未校定的门位及具否不作定论。'],
+ five:['《太乙淘金歌》PDF第11页','五將者太乙為監將，文昌為主目上將，始擊為客目上將，主目所生為主大將，客目所生為客大將。','五将按原文列出；开、休、生三门的本局门位及具否未校定，不参与判断。']
+};
+function tyAnalysisData(s,r){
+ const map=Object.fromEntries(Object.entries(tyRegular).map(([pos,g])=>[g,pos])),tai=map[s.gong];
+ const gpos=g=>map[g]||null,offset=p=>p==null?null:mod(tyRing.indexOf(p)-tyRing.indexOf(tai),16),near=p=>[1,2,14,15].includes(offset(p));
+ const main=[['主大将',gpos(r.homeG)],['主参将',gpos(r.homeV)]],guest=[['客大将',gpos(r.awayG)],['客参将',gpos(r.awayV)]],eyes=[['文昌',r.wc],['始击',r.sf]],flags=[];
+ const flag=(type,source,condition)=>flags.push({type,source,condition});
+ if(offset(r.sf)===0)flag('掩','mask','始击与太乙同位');
+ for(const [name,p] of [eyes[0],...main,...guest]){if(offset(p)===0)flag('囚','prison',name+'与太乙同位');if(near(p))flag('迫','press',name+'与太乙相邻'+([1,15].includes(offset(p))?'一辰':'一宫'));}
+ if(near(r.sf))flag('击','strike','始击与太乙相邻'+([1,15].includes(offset(r.sf))?'一辰':'一宫'));
+ for(const [name,p] of [eyes[1],...guest])if(offset(p)===8)flag('格','opposeGuest',name+'与太乙正对');
+ if(offset(r.wc)===8)flag('对','opposeHome','文昌与太乙正对');
+ for(const [a,x] of main){if(x&&x===r.sf)flag('关','gate',a+'与始击同位');for(const [b,y] of guest)if(x&&x===y)flag('关','gate',a+'与'+b+'同宫');}
+ for(const [a,x] of guest)if(x&&x===r.wc)flag('关','gate',a+'与文昌同位');
+ if((offset(r.wc)===1&&offset(r.sf)===15)||(offset(r.wc)===15&&offset(r.sf)===1))flag('挟','flank','文昌与始击分居太乙左右相邻间神');
+ const harmony=(eye,n)=>{const regular=Object.hasOwn(tyRegular,eye),even=n%2===0;return {label:regular===even?'和':'不和',reason:(regular?'正宫':'间神')+' · '+(even?'偶算':'奇算')};};
+ const properties=[r.home,r.away,r.fixed].map(n=>tyClassifyCount(n,s.gong));
+ const fixed=[['定目',r.dm],['定大将',gpos(r.fixedG)],['定参将',gpos(r.fixedV)]].map(([name,pos])=>{if(!pos)return name+'无将';let result=offset(pos)===0?'与太乙同位':offset(pos)===8?'与太乙正对':near(pos)?'邻近太乙':'与太乙不同位';const shares=[...eyes,...main,...guest].filter(([,p])=>p===pos).map(([n])=>n);return name+'：'+result+(shares.length?'；与'+shares.join('、')+'同位':'');});
+ const fiveIssues=[];
+ if(flags.some(f=>f.source==='mask'||f.source==='strike'))fiveIssues.push('始击见掩或击的位置条件');
+ if(flags.some(f=>(f.source==='prison'||f.source==='press')&&f.condition.startsWith('文昌')))fiveIssues.push('文昌见囚或迫的位置条件');
+ if(flags.some(f=>f.source==='gate'&&/^(主|客)(大将|参将)与(主|客)(大将|参将)同宫$/.test(f.condition)))fiveIssues.push('主客大小将见同宫相关');
+ const noGenerals=[...main,...guest].filter(([,pos])=>pos===null).map(([name])=>name);
+ const relationships=[];
+ const named=[['太乙',s.gong],['主大将',r.homeG],['主参将',r.homeV],['客大将',r.awayG],['客参将',r.awayV],['定大将',r.fixedG],['定参将',r.fixedV]];
+ const elements={1:'金',2:'火',3:'土',4:'木',6:'金',7:'土',8:'水',9:'木'},born={木:'火',火:'土',土:'金',金:'水',水:'木'},control={木:'土',土:'水',水:'火',火:'金',金:'木'};
+ for(let i=0;i<named.length;i++)for(let j=i+1;j<named.length;j++){
+  const [a,x]=named[i],[b,y]=named[j],ex=elements[x],ey=elements[y];
+  if(!ex||!ey)continue;
+  relationships.push(x===y?a+'与'+b+'同宫':ex===ey?a+'与'+b+'比和':born[ex]===ey?a+'生'+b:born[ey]===ex?b+'生'+a:control[ex]===ey?a+'克'+b:b+'克'+a);
+ }
+ return {properties,harmony:[harmony(r.wc,r.home),harmony(r.sf,r.away)],flags,fixed,fiveIssues,noGenerals,relationships};
+}
+// 古法依据分书显示；新增影印核对条目仅作互证或义理参照，不参与排盘。
+const tyAnalysisBookOrder=['太乙金镜式经','太乙统宗宝鉴','太乙淘金歌','太白阴经','武备志'];
+function tyAnalysisGateState(s,k){
+ if(!['year','month'].includes(k)||!Number.isSafeInteger(s.count)||s.count<1)return null;
+ const names=['开','休','生','伤','杜','景','死','惊'],i=Math.floor(mod(s.count-1,240)/30);
+ return {name:names[i]+'门',phase:mod(s.count-1,30)+1,unit:k==='year'?'年':'月'};
+}
+function tyAnalysisEvidence(s,r,data,k){
+ const rows=[];
+ const add=(book,id,source,quote,match,meaning,kind='传统规则参照')=>rows.push({book,id,source,quote,match,meaning,kind});
+ const pairs=[['主',r.home,r.homeG,r.homeV],['客',r.away,r.awayG,r.awayV]];
+ const props=['主','客','定'].map((name,i)=>name+'算'+[r.home,r.away,r.fixed][i]+'：'+(data.properties[i].join(' · ')||'无已列性质')).join('；');
+ const harmony='主算'+r.home+'（'+data.harmony[0].reason+'，'+data.harmony[0].label+'）；客算'+r.away+'（'+data.harmony[1].reason+'，'+data.harmony[1].label+'）。';
+ const old=(key,match,kind='传统规则参照')=>{const [source,quote,meaning]=tyAnalysisSources[key];const book=source.match(/《([^》]+)》/)[1];add(book,key,source,quote,match,meaning,kind);};
+ old('count',props+'。');old('harmony',harmony);
+ for(const key of new Set(data.flags.map(f=>f.source)))old(key,data.flags.filter(f=>f.source===key).map(f=>f.condition).join('；')+'。','传统局部位置条件');
+ old('motion','本局主客目将及算数已列出；未输入实际行动情境。','适用边界');
+ old('fixed','定算'+r.fixed+'；'+data.fixed.join('；')+'。');
+ old('five','监将'+tyFormationPlace(s.gong)+'；主目'+tyGod[r.wc]+'；客目'+tyGod[r.sf]+'；主大将'+tyFormationPlace(r.homeG)+'；客大将'+tyFormationPlace(r.awayG)+'。');
+ old('fiveState',data.fiveIssues.length?data.fiveIssues.join('；')+'。':'现有位置条件中未见所列限制；不等于已经确认五将发。');
+ const gates=tyAnalysisGateState(s,k);if(gates)old('gates',gates.name+'直事，第'+gates.phase+gates.unit+'。');
+ old('threeGates','开、休、生三门；具否暂不作定论。');
+ // 武备志卷一百六十九，直接核对上传下半部PDF第1166、1168页（印页6904、6906）。
+ const generals=pairs.filter(([,n,g])=>n>=10&&n%10!==0&&n%10!==5&&n%10===g);
+ if(generals.length)add('武备志','wb-general','卷一百六十九 · 占度載 · 太乙；下半部PDF第1166页（影印页6904）','詳主客算多寡，去十餘零數，便為主客大將所在之宮。',generals.map(([name,n,g])=>name+'算'+n+'，去十余'+g+'，大将'+tyFormationPlace(g)).join('；')+'。','主客算去十取余，可与本局相应大将宫位互证。本条不涉及整十与无将的特殊处理。','直接算法互证');
+ const press=data.flags.filter(f=>f.type==='迫');
+ if(press.length)add('武备志','wb-press','卷一百六十九 · 占度載 · 太乙；下半部PDF第1168页（影印页6906）','凡太乙左右遇二目大小四將逼近本宮名曰迫。',press.map(f=>f.condition).join('；')+'。','古文以目、将邻近太乙说明迫。本条只互证现行已列的邻近位置，不引申内外迫的完整判定。','传统局部位置互证');
+ // 太白阴经是义理参照，不从其文字推导太乙局数或胜负。
+ const types=[...new Set(data.flags.map(f=>f.type))],mixed=data.harmony[0].label!==data.harmony[1].label,oneVoid=(r.homeG===5)!==(r.awayG===5);
+ const conditions=[];if(types.length>=2)conditions.push('本局并见'+types.join('、')+'等位置条件');if(mixed)conditions.push('主客算的和不和分类不同');if(oneVoid)conditions.push('主客大将一方无将、另一方有将');
+ if(conditions.length)add('太白阴经','tb-miao','《神机制敌太白阴经》卷二《廟勝篇第十三》；上传PDF第41页（书页二十七）','天贊其時，地資其財，人定其謀。',conditions.join('；')+'。','考察时机、条件和人的筹划，不把单一格局现象当作现实结论。本条为现代义理联想，并非太乙古法判定条件。','现代义理参照');
+ return rows;
+}
+function tyAnalysisReading(data,r){
+ const types=[...new Set(data.flags.map(f=>f.type))];
+ if((r.homeG===5)!==(r.awayG===5))return ['审势 · 持衡','主客将位配置不同，宜分别辨明条件。\n不轻进退，不失其时。'];
+ if(types.length>=2)return ['审势 · 持衡','本局多项位置关系并存，宜综合观察。\n辨明主客，审察动静。'];
+ if(types.length)return ['察位 · 审时','本局见'+types.join('、')+'的位置条件。\n察其相对位置，审其具体情境。'];
+ if(data.harmony[0].label!==data.harmony[1].label)return ['辨异 · 持衡','主客算的和不和分类不同。\n分辨条件，不以一项概括全局。'];
+ return ['观势 · 守序','依主客目将和算数关系观察本局。\n未见已列特殊位置条件，不作额外引申。'];
+}
+function tyAnalysisEvidenceRender(s,r,data,k){
+ const el=tyFormationElement,ev=el('details','ty-analysis-evidence');ev.append(el('summary','','古法依据'));const body=el('div','ty-analysis-evidence-body'),rows=tyAnalysisEvidence(s,r,data,k);
+ for(const book of tyAnalysisBookOrder){const matched=rows.filter(row=>row.book===book);if(!matched.length)continue;
+  const details=el('details','ty-analysis-book');details.dataset.book=book;const summary=el('summary');summary.append(el('span','ty-analysis-book-title','《'+book+'》'),el('span','ty-analysis-book-subtitle','原文 · 释义'));details.append(summary);
+  for(const row of matched){const entry=el('div','ty-analysis-entry');entry.dataset.entry=row.id;for(const [label,value] of [['原文',row.quote],['匹配依据',row.match],['释义',row.meaning]]){const p=el('p');p.append(el('strong','',label),el('span','',value));entry.append(p);}details.append(entry);}
+  body.append(details);
+ }
+ ev.append(body);return ev;
+}
+function tyAnalysisRender(s,r,k){
+ const data=tyAnalysisData(s,r),el=tyFormationElement,box=el('div','ty-analysis');
+ const group=title=>{let b=el('div','ty-analysis-group');b.append(el('h3','',title));box.append(b);return b;};
+ const p=(parent,text,cls='')=>parent.append(el('p',cls,text));
+ const pair=parent=>{let b=el('div','ty-analysis-pair');parent.append(b);return b;};
+ const cell=(parent,label,values,notes=[],single=false)=>{let b=el('div','ty-analysis-cell'+(single?' ty-analysis-single':''));b.append(el('span','',label));for(const value of values)b.append(el('strong','',value));for(const note of notes)b.append(el('div','ty-analysis-note',note));parent.append(b);};
+ let b=pair(group('三算'));
+ ['主算','客算','定算'].forEach((name,i)=>cell(b,name,[[r.home,r.away,r.fixed][i]+'算'],[data.properties[i].join(' · '),i<2?data.harmony[i].label+'（'+data.harmony[i].reason+'）':'数值性质参照'],i===2));
+ b=pair(group('将势'));cell(b,'主方',[tyFormationPlace(r.homeG),tyFormationPlace(r.homeV)],['大将 · 参将（由上至下）']);cell(b,'客方',[tyFormationPlace(r.awayG),tyFormationPlace(r.awayV)],['大将 · 参将（由上至下）']);cell(b,'定方',[tyFormationPlace(r.fixedG)+' · '+tyFormationPlace(r.fixedV)],['大将 · 参将'],true);
+ b=group('格局');const order=['关','囚','格','对','掩','迫','击','挟'],types=order.filter(type=>data.flags.some(f=>f.type===type));if(types.length){const tagbox=el('div','ty-analysis-flags');for(const type of types)tagbox.append(el('strong','',type));b.append(tagbox);const facts=el('div','ty-analysis-facts');for(const type of types)p(facts,type+'：'+data.flags.filter(f=>f.type===type).map(f=>f.condition).join('；')+'。');b.append(facts);}else p(b,'本局未触发已校定的位置条件。','ty-analysis-note');
+ b=group('主客动静');p(b,'主算'+r.home+'，'+data.harmony[0].label+'；客算'+r.away+'，'+data.harmony[1].label+'。');p(b,'古法因情境区分先动与后应；本局未输入实际行动情境，不指定主客先后。','ty-analysis-note');
+ b=group('定计');p(b,'定目 '+tyGod[r.dm]+' · '+r.dm+'　定算 '+r.fixed+'算');for(const text of data.fixed)p(b,text+'。','ty-analysis-note');
+ const rel=el('details','ty-analysis-relations');rel.append(el('summary','','五行关系'));for(const text of data.relationships)p(rel,text+'。','ty-analysis-note');if(!data.relationships.length)p(rel,'无可比较的将位。','ty-analysis-note');p(rel,'仅列实际宫位与五行关系，不作为传统格局的胜负判定。','ty-analysis-note');b.append(rel);
+ b=group('三门 · 五将');p(b,'监将：'+tyFormationPlace(s.gong)+'；主目上将：'+tyGod[r.wc]+' · '+r.wc+'；客目上将：'+tyGod[r.sf]+' · '+r.sf+'。');p(b,'主大将：'+tyFormationPlace(r.homeG)+'；客大将：'+tyFormationPlace(r.awayG)+'。');const gates=tyAnalysisGateState(s,k);if(gates)p(b,'直事门：'+gates.name+' · 入门第'+gates.phase+gates.unit+'。');
+ p(b,gates?'三门：开、休、生。门位及具否尚待校定。':'三门：开、休、生。积数与门位尚待校定。','ty-analysis-note');
+ p(b,data.fiveIssues.length?'五将条件：'+data.fiveIssues.join('；')+'。':'五将条件：未见已核查的掩击、文昌囚迫及主客将同宫限制。','ty-analysis-note');
+ if(data.noGenerals.length)p(b,'将位：'+data.noGenerals.join('、')+'无将。','ty-analysis-note');
+ p(b,'以上为已核查的条件，未据此断定五将发或三门具。','ty-analysis-note');
+ b=group('格局释义');const [theme,reading]=tyAnalysisReading(data,r);p(b,theme,'ty-analysis-theme');p(b,reading,'ty-analysis-reading');
+ box.append(tyAnalysisEvidenceRender(s,r,data,k));return box;
+}
+function tyAnalysisShow(s,r,k){const panel=$('tyAnalysis');const wasOpen=panel.open,evOpen=panel.querySelector('.ty-analysis-evidence')?.open,books=new Set([...panel.querySelectorAll('.ty-analysis-book[open]')].map(b=>b.dataset.book));const content=tyAnalysisRender(s,r,k);$('tyAnalysisBody').replaceChildren(content);panel.open=wasOpen;if(evOpen)content.querySelector('.ty-analysis-evidence').open=true;for(const book of content.querySelectorAll('.ty-analysis-book'))book.open=books.has(book.dataset.book);panel.hidden=false;}
+
 function tyFormationShow(f,k){
  const s=f[k],r=tyFormation(s,tyFormationBranch(f,k));
  const place=n=>n===5?'无将':taiyiPalaceMeta[n][0]+'宫';
@@ -310,7 +475,7 @@ function tyFormationShow(f,k){
  $('tyExplainEyes').textContent='值辰 '+r.branch+' · 计神 '+r.ji+' · 合神 '+r.he+'；文昌 '+r.wc+'，始击 '+r.sf+'，定目 '+r.dm+'。';
  $('tyExplainCounts').textContent=['主算','客算','定算'].map((x,i)=>x+' '+r.counts[i].terms.join('＋')+'＝'+r.counts[i].value).join('；')+'。';
  $('tyExplainGenerals').textContent='大将去十用零，整十以九去之；余五为杜塞无将。参将由大将宫数三因，大将无将时，相应参将亦为无将。';
- $('tyTraditionalBasis').replaceChildren(...tyTraditionalText(s,r).map(text=>{const p=document.createElement('p');p.textContent=text;return p}));
+ tyAnalysisShow(s,r,k);
  return r;
 }
 // 未来格局按每个四计边界逐局推演，直接复用当前格局算法，不以换宫筛选。
@@ -343,7 +508,7 @@ function tyFormationCard(rec,k,current=false){
  card.append(tyFormationGrid([...counts,...generals,...(current?assistants:[])]));
  const detail=tyFormationElement('details');detail.append(tyFormationElement('summary','','查看格局'),tyFormationGrid([...eyes,...(current?[]:assistants)]));
  detail.append(tyFormationElement('p','ty-formation-detail','值辰 '+r.branch+' · 计神 '+r.ji+' · 合神 '+r.he+'。'),tyFormationElement('p','ty-formation-detail',['主算','客算','定算'].map((v,i)=>v+' '+r.counts[i].terms.join('＋')+'＝'+r.counts[i].value).join('；')+'。'));
- detail.append(...tyTraditionalText(s,r).map(text=>tyFormationElement('p','ty-formation-detail',text)));
+ detail.append(tyAnalysisRender(s,r,k));
  if(!current){const jump=tyFormationElement('button','ty-formation-jump','同步推演');jump.type='button';jump.onclick=()=>{selected=rec.time;taiyiCurrentKind=k;refresh()};detail.append(jump)}
  card.append(detail);return card;
 }
@@ -539,7 +704,7 @@ function daoRender(s,r){
 function daoClear(){daoLastKey='';$('tyDao').hidden=true;$('tyDao').removeAttribute('data-match');$('tyDao').removeAttribute('data-tier');$('tyDaoDetail').hidden=true;$('tyDaoQuote').setAttribute('aria-expanded','false')}
 $('tyDaoQuote').addEventListener('click',()=>{const p=$('tyDaoDetail'),b=$('tyDaoQuote');p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden))});
 
-function taiyiRender(t){let on=mode==='world';$('tyCurrent').hidden=!on;let showPal=taiyiSyncFutureView();if(!on)return;try{let f=taiyiFour(t),k=taiyiCurrentKind,s=f[k],m=taiyiPalaceMeta[s.gong],futureK=taiyiFutureKind,fs=f[futureK];let key=JSON.stringify([k,s.ju,s.gong,s.dun,taiyiTitle(f,k),tyFormationBranch(f,k),selected]);if(key!==taiyiCurrentCache){taiyiCurrentCache=key;taiyiSetTabs('tyCurrentTabs',k);taiyiDraw(s.gong);daoRender(s,tyFormationShow(f,k));$('tyWheelTime').textContent=taiyiTitle(f,k);$('tyWheelPalace').textContent=m[0]+'宫';$('tyWheelDirection').textContent=m[2]+' · '+m[3];$('tyWheel').setAttribute('aria-label','太乙所在 '+m[0]+'宫 '+m[2]);$('tyState').textContent=s.dun+' · 第'+s.ju+'局';$('tyProgress').textContent='入宫第'+s.phase+taiyiUnits[k];$('tyReference').textContent=m[4];$('tySaying').textContent=m[5];$('tyNext').textContent='下次换宫　'+taiyiCurrentStamp(taiyiFuture(t,k,1)[0].time,t,k);$('tyNextJu').textContent='下次换局　'+taiyiCurrentStamp(tyFormationFuture(t,k,1)[0].time,t,k);$('tyCalc').textContent=taiyiBasisText(f,k);$('tyCurrentError').hidden=true}tyFormationFutureRender(t,futureK,f);let fk=JSON.stringify([futureK,fs.ju,fs.dun,fs.gong,selected]);if(showPal&&fk!==taiyiFutureCache){taiyiFutureCache=fk;$('tyFutureNow').textContent=taiyiPalaceMeta[fs.gong][1]+' '+taiyiPalaceMeta[fs.gong][0]+'宫';$('tyFuturePhase').textContent=fs.dun+' · 第'+fs.ju+'局 · 三'+taiyiUnits[futureK]+'一宫';let box=$('tyFutureRows');box.replaceChildren();for(let rec of taiyiFuture(t,futureK)){let r=document.createElement('button'),left=document.createElement('span'),right=document.createElement('span'),p=taiyiPalaceMeta[rec.gong],prior=taiyiPalaceMeta[rec.from];r.type='button';r.className='ty-future-row';left.textContent=taiyiCompactStamp(rec.time,t,futureK);let small=document.createElement('small');small.textContent=prior[0]+' → '+p[0];left.append(small);right.textContent=p[1]+' '+p[0]+'宫';let sub=document.createElement('small');sub.textContent=p[2]+' · '+p[3]+' · '+rec.dun;right.append(sub);r.append(left,right);r.onclick=()=>{selected=rec.time;taiyiCurrentKind=futureK;refresh()};box.append(r)}}}catch(e){daoClear();taiyiCurrentCache=taiyiFutureCache='';$('tyCurrentError').hidden=false;$('tyCurrentError').textContent='落宫计算：'+e.message;$('tyFutureRows').textContent='落宫暂不可用';}}
+function taiyiRender(t){let on=mode==='world';$('tyCurrent').hidden=!on;let showPal=taiyiSyncFutureView();if(!on)return;try{let f=taiyiFour(t),k=taiyiCurrentKind,s=f[k],m=taiyiPalaceMeta[s.gong],futureK=taiyiFutureKind,fs=f[futureK];let key=JSON.stringify([k,s.ju,s.gong,s.dun,taiyiTitle(f,k),tyFormationBranch(f,k),selected]);if(key!==taiyiCurrentCache){taiyiCurrentCache=key;taiyiSetTabs('tyCurrentTabs',k);taiyiDraw(s.gong);daoRender(s,tyFormationShow(f,k));$('tyWheelTime').textContent=taiyiTitle(f,k);$('tyWheelPalace').textContent=m[0]+'宫';$('tyWheelDirection').textContent=m[2]+' · '+m[3];$('tyWheel').setAttribute('aria-label','太乙所在 '+m[0]+'宫 '+m[2]);$('tyState').textContent=s.dun+' · 第'+s.ju+'局';$('tyProgress').textContent='入宫第'+s.phase+taiyiUnits[k];$('tyReference').textContent=m[4];$('tySaying').textContent=m[5];$('tyNext').textContent='下次换宫　'+taiyiCurrentStamp(taiyiFuture(t,k,1)[0].time,t,k);$('tyNextJu').textContent='下次换局　'+taiyiCurrentStamp(tyFormationFuture(t,k,1)[0].time,t,k);$('tyCalc').textContent=taiyiBasisText(f,k);$('tyCurrentError').hidden=true}tyFormationFutureRender(t,futureK,f);let fk=JSON.stringify([futureK,fs.ju,fs.dun,fs.gong,selected]);if(showPal&&fk!==taiyiFutureCache){taiyiFutureCache=fk;$('tyFutureNow').textContent=taiyiPalaceMeta[fs.gong][1]+' '+taiyiPalaceMeta[fs.gong][0]+'宫';$('tyFuturePhase').textContent=fs.dun+' · 第'+fs.ju+'局 · 三'+taiyiUnits[futureK]+'一宫';let box=$('tyFutureRows');box.replaceChildren();for(let rec of taiyiFuture(t,futureK)){let r=document.createElement('button'),left=document.createElement('span'),right=document.createElement('span'),p=taiyiPalaceMeta[rec.gong],prior=taiyiPalaceMeta[rec.from];r.type='button';r.className='ty-future-row';left.textContent=taiyiCompactStamp(rec.time,t,futureK);let small=document.createElement('small');small.textContent=prior[0]+' → '+p[0];left.append(small);right.textContent=p[1]+' '+p[0]+'宫';let sub=document.createElement('small');sub.textContent=p[2]+' · '+p[3]+' · '+rec.dun;right.append(sub);r.append(left,right);r.onclick=()=>{selected=rec.time;taiyiCurrentKind=futureK;refresh()};box.append(r)}}}catch(e){daoClear();$('tyAnalysis').hidden=true;$('tyAnalysisBody').replaceChildren();taiyiCurrentCache=taiyiFutureCache='';$('tyCurrentError').hidden=false;$('tyCurrentError').textContent='落宫计算：'+e.message;$('tyFutureRows').textContent='落宫暂不可用';}}
 function taiyiInit(){$('tyCurrentTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{taiyiCurrentKind=b.dataset.tykind;taiyiCurrentCache='';taiyiRender(selected??Date.now())});$('futureViewTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{taiyiFutureView=b.dataset.futureview;taiyiFutureCache='';taiyiRender(selected??Date.now())});taiyiRender(selected??Date.now())}
 
 if(birthValue)$('personPanel').querySelector('details').open=false;render();setInterval(render,1000);taiyiInit();
