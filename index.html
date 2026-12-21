@@ -434,15 +434,6 @@ function tyAnalysisReading(data,r){
  if(data.harmony[0].label!==data.harmony[1].label)return ['辨异 · 持衡','主客算的和不和分类不同。\n分辨条件，不以一项概括全局。'];
  return ['观势 · 守序','依主客目将和算数关系观察本局。\n未见已列特殊位置条件，不作额外引申。'];
 }
-function tyAnalysisEvidenceRender(s,r,data,k){
- const el=tyFormationElement,ev=el('details','ty-analysis-evidence');ev.append(el('summary','','古法依据'));const body=el('div','ty-analysis-evidence-body'),rows=tyAnalysisEvidence(s,r,data,k);
- for(const book of tyAnalysisBookOrder){const matched=rows.filter(row=>row.book===book);if(!matched.length)continue;
-  const details=el('details','ty-analysis-book');details.dataset.book=book;const summary=el('summary');summary.append(el('span','ty-analysis-book-title','《'+book+'》'),el('span','ty-analysis-book-subtitle','原文 · 释义'));details.append(summary);
-  for(const row of matched){const entry=el('div','ty-analysis-entry');entry.dataset.entry=row.id;for(const [label,value] of [['原文',row.quote],['匹配依据',row.match],['释义',row.meaning]]){const p=el('p');p.append(el('strong','',label),el('span','',value));entry.append(p);}details.append(entry);}
-  body.append(details);
- }
- ev.append(body);return ev;
-}
 function tyAnalysisRender(s,r,k){
  const data=tyAnalysisData(s,r),el=tyFormationElement,box=el('div','ty-analysis');
  const group=title=>{let b=el('div','ty-analysis-group');b.append(el('h3','',title));box.append(b);return b;};
@@ -462,9 +453,9 @@ function tyAnalysisRender(s,r,k){
  if(data.noGenerals.length)p(b,'将位：'+data.noGenerals.join('、')+'无将。','ty-analysis-note');
  p(b,'以上为已核查的条件，未据此断定五将发或三门具。','ty-analysis-note');
  b=group('格局释义');const [theme,reading]=tyAnalysisReading(data,r);p(b,theme,'ty-analysis-theme');p(b,reading,'ty-analysis-reading');
- box.append(tyAnalysisEvidenceRender(s,r,data,k));return box;
+ return box;
 }
-function tyAnalysisShow(s,r,k){const panel=$('tyAnalysis');const wasOpen=panel.open,evOpen=panel.querySelector('.ty-analysis-evidence')?.open,books=new Set([...panel.querySelectorAll('.ty-analysis-book[open]')].map(b=>b.dataset.book));const content=tyAnalysisRender(s,r,k);$('tyAnalysisBody').replaceChildren(content);panel.open=wasOpen;if(evOpen)content.querySelector('.ty-analysis-evidence').open=true;for(const book of content.querySelectorAll('.ty-analysis-book'))book.open=books.has(book.dataset.book);panel.hidden=false;}
+function tyAnalysisShow(s,r,k){const panel=$('tyAnalysis');const wasOpen=panel.open;const content=tyAnalysisRender(s,r,k);$('tyAnalysisBody').replaceChildren(content);panel.open=wasOpen;panel.hidden=false;}
 
 function tyFormationShow(f,k){
  const s=f[k],r=tyFormation(s,tyFormationBranch(f,k));
